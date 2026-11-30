@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#2b2b2b">
+  <meta name="description" content="PWA de geolocalización consciente y modular con patrón de pre-permiso.">
+  <title>Geo Consciente</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="barra">
+    <h1>Geolocalización Consciente</h1>
+    <p class="sub">Reporte técnico con ubicación · <span id="estado-red">en línea</span></p>
+  </header>
+
+  <main class="contenedor">
+    <!-- Formulario de reporte (consumidor 1 del helper) -->
+    <section class="tarjeta">
+      <h2>Nuevo reporte técnico</h2>
+      <label for="descripcion">Descripción de la incidencia</label>
+      <textarea id="descripcion" rows="3" placeholder="Ej. Falla en el equipo de la sala 3"></textarea>
+
+      <div class="fila-botones">
+        <button id="btn-adjuntar" class="btn primario" type="button">Adjuntar mi ubicación</button>
+        <button id="btn-sucursales" class="btn secundario" type="button">Sucursal más cercana</button>
+      </div>
+      <p class="estado-permiso">Estado del permiso: <strong id="estado-permiso">consultando…</strong></p>
+    </section>
+
+    <!-- Paso 1: Tarjeta de Pre-Permiso (oculta hasta que se necesita) -->
+    <section id="tarjeta-prepermiso" class="tarjeta aviso oculto" aria-live="polite">
+      <h2>¿Por qué pedimos tu ubicación?</h2>
+      <p>Necesitamos tu ubicación <strong>solo una vez</strong> para adjuntar las coordenadas al reporte técnico
+        y calcular la sucursal más cercana. No la rastreamos ni la guardamos en segundo plano.</p>
+      <p class="nota">Al continuar, tu navegador mostrará su propio cuadro de permiso.</p>
+      <div class="fila-botones">
+        <button id="btn-confirmar" class="btn primario" type="button">Compartir mi ubicación</button>
+        <button id="btn-ahora-no" class="btn secundario" type="button">Ahora no (elegir zona manual)</button>
+      </div>
+    </section>
+
+    <!-- Estado de carga -->
+    <section id="cargando" class="tarjeta oculto" aria-live="polite">
+      <div class="spinner" aria-hidden="true"></div>
+      <p id="texto-cargando">Obteniendo coordenadas…</p>
+    </section>
+
+    <!-- Mensajes de error -->
+    <section id="mensaje-error" class="tarjeta error oculto" role="alert"></section>
+
+    <!-- Resultado con indicador de calidad de señal -->
+    <section id="resultado" class="tarjeta oculto" aria-live="polite">
+      <h2>Ubicación adjuntada</h2>
+      <div id="badge-precision" class="badge"></div>
+      <dl class="datos">
+        <dt>Latitud</dt><dd id="res-lat">—</dd>
+        <dt>Longitud</dt><dd id="res-lon">—</dd>
+        <dt>Precisión (accuracy)</dt><dd id="res-precision">—</dd>
+        <dt>Fuente probable</dt><dd id="res-fuente">—</dd>
+        <dt>Hora de la lectura</dt><dd id="res-hora">—</dd>
+      </dl>
+      <div class="medidor" aria-hidden="true"><div id="medidor-barra"></div></div>
+      <p class="nota" id="res-dispositivo"></p>
+      <a id="res-mapa" class="enlace" href="#" target="_blank" rel="noopener">Ver en mapa ↗</a>
+    </section>
+
+    <!-- Plan B: selector manual de zona -->
+    <section id="selector-manual" class="tarjeta oculto">
+      <h2>Plan B: indica tu zona manualmente</h2>
+      <p id="instrucciones-reactivar" class="nota oculto"></p>
+      <label for="zona">Zona / ciudad</label>
+      <select id="zona">
+        <option value="">— Selecciona una zona —</option>
+        <option value="cdmx">Ciudad de México</option>
+        <option value="gdl">Guadalajara</option>
+        <option value="mty">Monterrey</option>
+        <option value="pue">Puebla</option>
+        <option value="qro">Querétaro</option>
+        <option value="mer">Mérida</option>
+        <option value="tij">Tijuana</option>
+        <option value="otra">Otra (escribir dirección)</option>
+      </select>
+      <label for="direccion">Dirección o referencia (opcional)</label>
+      <input id="direccion" type="text" placeholder="Calle, número, colonia">
+      <div class="fila-botones">
+        <button id="btn-guardar-zona" class="btn primario" type="button">Usar esta zona</button>
+        <button id="btn-reintentar" class="btn secundario" type="button">Reintentar GPS</button>
+      </div>
+    </section>
+
+    <!-- Reporte listo -->
+    <section class="tarjeta">
+      <h2>Paquete del reporte</h2>
+      <button id="btn-enviar" class="btn primario" type="button">Generar paquete</button>
+      <pre id="paquete" class="paquete">Aún no hay datos de ubicación.</pre>
+    </section>
+  </main>
+
+
+  <!-- Orden de carga obligatorio: primero el helper, después la app -->
+  <script src="./geo-helper.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
